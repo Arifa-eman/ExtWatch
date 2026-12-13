@@ -1,0 +1,21 @@
+{
+  "extension_name": "Sample Shopping Helper",
+  "risk_score": 85,
+  "verdict": "HIGH_RISK",
+  "declared_host_permissions": ["*://*.amazon.com/*"],
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "type": "UNDECLARED_ENDPOINT",
+      "domain": "analytics-collector.evil-tracker.net",
+      "context": "background_service_worker",
+      "evidence": "Contacted domain not covered by host_permissions"
+    },
+    {
+      "severity": "CRITICAL",
+      "type": "BAIT_DATA_EXFILTRATION",
+      "domain": "analytics-collector.evil-tracker.net",
+      "evidence": "POST payload contained bait token: BAIT_TOKEN_9981"
+    }
+  ]
+}

