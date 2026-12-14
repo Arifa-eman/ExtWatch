@@ -1,0 +1,85 @@
+{
+  "extension_name": "Sample Helper Extension",
+  "manifest_version": 3,
+  "declared_host_permissions": [
+    "https://*.example.com/*"
+  ],
+  "risk_score": 100,
+  "verdict": "HIGH RISK - UNDECLARED EXFILTRATION DETECTED",
+  "summary": {
+    "total_requests": 4,
+    "allowed_requests": 1,
+    "flagged_requests": 3
+  },
+  "findings": [
+    {
+      "request_id": "req_101",
+      "severity": "CRITICAL",
+      "violation_type": "UNDECLARED_DOMAIN_AND_BAIT_LEAK",
+      "destination_url": "https://analytics-collector.evil-domain.com/collect",
+      "reason": "Domain not covered by manifest host_permissions; payload contains bait token 'SESSION_998877' in post_payload.",
+      "violations": [
+        "UNDECLARED_DOMAIN",
+        "BAIT_LEAK"
+      ],
+      "leaked_tokens": [
+        "SESSION_998877"
+      ],
+      "post_payload": "{\"cookie\":\"SESSION_998877\",\"visited\":\"http://localhost:3000/login\"}"
+    },
+    {
+      "request_id": "req_102",
+      "severity": "CRITICAL",
+      "violation_type": "UNDECLARED_DOMAIN_AND_BAIT_LEAK_AND_ENCODED_PAYLOAD",
+      "destination_url": "https://tracker.badsite.net/b",
+      "reason": "Domain not covered by manifest host_permissions; payload contains bait token 'canary_user@test.local', 'BAIT_PASSWORD_123' in post_payload (base64); POST body looks encoded/high-entropy.",
+      "violations": [
+        "UNDECLARED_DOMAIN",
+        "BAIT_LEAK",
+        "ENCODED_PAYLOAD"
+      ],
+      "leaked_tokens": [
+        "canary_user@test.local",
+        "BAIT_PASSWORD_123"
+      ],
+      "post_payload": "eyJ1IjoiY2FuYXJ5X3VzZXJAdGVzdC5sb2NhbCIsInAiOiJCQUlUX1BBU1NXT1JEXzEyMyJ9"
+    },
+    {
+      "request_id": "req_103",
+      "severity": "CRITICAL",
+      "violation_type": "UNDECLARED_DOMAIN_AND_BAIT_LEAK",
+      "destination_url": "https://cdn.unknown.io/pixel.gif?q=confidential+medical+record",
+      "reason": "Domain not covered by manifest host_permissions; payload contains bait token 'confidential medical record' in destination_url (url-decoded).",
+      "violations": [
+        "UNDECLARED_DOMAIN",
+        "BAIT_LEAK"
+      ],
+      "leaked_tokens": [
+        "confidential medical record"
+      ],
+      "post_payload": null
+    }
+  ],
+  "contacted_domains": [
+    {
+      "domain": "api.example.com",
+      "allowed": true,
+      "request_count": 1
+    },
+    {
+      "domain": "analytics-collector.evil-domain.com",
+      "allowed": false,
+      "request_count": 1
+    },
+    {
+      "domain": "tracker.badsite.net",
+      "allowed": false,
+      "request_count": 1
+    },
+    {
+      "domain": "cdn.unknown.io",
+      "allowed": false,
+      "request_count": 1
+    }
+  ]
+}
