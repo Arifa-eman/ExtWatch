@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>ExtWatch Security Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <h1>ExtWatch</h1>
+        <p>Dynamic Chrome Extension Network Exfiltration Analyzer</p>
+    </header>
+
+    <main>
+        <section class="top-grid">
+            <div class="card gauge-card">
+                <h2>Risk Score</h2>
+                <div class="gauge" id="riskScore">--</div>
+                <div class="badge" id="riskLevel">LOADING</div>
+            </div>
+
+            <div class="card meta-card">
+                <h2 id="extName">Loading extension...</h2>
+                <p class="verdict" id="verdict">--</p>
+                <div class="stats">
+                    <div class="stat"><span id="manifestVer">-</span><label>Manifest</label></div>
+                    <div class="stat"><span id="totalReqs">-</span><label>Total Reqs</label></div>
+                    <div class="stat"><span id="allowedReqs">-</span><label>Allowed</label></div>
+                    <div class="stat flagged"><span id="flaggedReqs">-</span><label>Flagged</label></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Declared Permissions vs. Contacted Domains</h2>
+            <div class="diff-grid">
+                <div>
+                    <h3>Declared Host Permissions</h3>
+                    <ul id="declaredList"></ul>
+                </div>
+                <div>
+                    <h3>Actual Flagged Contacted URLs</h3>
+                    <ul id="contactedList"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Flagged Findings &amp; Payload Inspector</h2>
+            <div id="findingsContainer"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
