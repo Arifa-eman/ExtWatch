@@ -3,8 +3,8 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
-const EXTENSION_PATH = path.resolve(__dirname, '../test-extensions/malicious-demo');
-const OUTPUT_PATH = path.resolve(__dirname, '../traffic_log.json');
+const EXTENSION_PATH = path.resolve(__dirname, '..', process.argv[2] || 'test-extensions/malicious-demo');
+const OUTPUT_PATH = path.resolve(__dirname, '..', process.argv[3] || 'traffic_log.json');
 
 // Tiny local HTTP server so the extension sees a real http://localhost URL (not blocked file://)
 function startLocalBaitServer() {
