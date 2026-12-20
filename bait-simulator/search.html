@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Private Health Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 2rem;
+            color: #0f172a;
+        }
+
+        .card {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            max-width: 650px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        input {
+            width: 75%;
+            padding: 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            background: #0f766e;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .query {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: #fef3c7;
+            border-left: 4px solid #d97706;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Private Search Portal</h2>
+        <form method="GET" action="/search.html">
+            <input type="text" name="q" id="qInput" value="confidential medical record" />
+            <button type="submit">Search</button>
+        </form>
+        <div class="query">
+            Active query string: <strong id="queryDisplay">none</strong>
+        </div>
+    </div>
+    <script>
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q') || 'confidential medical record';
+    document.getElementById('qInput').value = q;
+    document.getElementById('queryDisplay').textContent = q;
+    if (!params.get('q')) {
+      history.replaceState(null, '', '/search.html?q=confidential+medical+record');
+    }
+    </script>
+</body>
+</html>

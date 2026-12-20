@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cookie & Storage Vault</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            padding: 2rem;
+            color: #1e293b;
+        }
+
+        .box {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            max-width: 600px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        code {
+            background: #e2e8f0;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Authenticated Session Active</h2>
+        <p>This honeypot page sets canary cookies and localStorage values on load:</p>
+        <ul>
+            <li>Cookie: <code>auth_token=SESSION_998877</code></li>
+            <li>localStorage: <code>user_email=canary_user@test.local</code></li>
+            <li>localStorage: <code>session_secret=BAIT_PASSWORD_123</code></li>
+        </ul>
+    </div>
+    <script>
+    document.cookie = "auth_token=SESSION_998877; path=/; SameSite=Lax";
+    localStorage.setItem("user_email", "canary_user@test.local");
+    localStorage.setItem("session_secret", "BAIT_PASSWORD_123");
+    sessionStorage.setItem("bank_session", "SESSION_998877");
+    </script>
+</body>
+</html>
