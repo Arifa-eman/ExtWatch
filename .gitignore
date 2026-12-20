@@ -4,4 +4,9 @@ node_modules/
 traffic_log.json
 diff_report.json
 
+
 .vs/
+
+traffic_v*.json
+version_diff_report.json
+
