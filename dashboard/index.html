@@ -1,56 +1,423 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>ExtWatch Security Dashboard</title>
-    <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExtWatch — Extension Security & Supply-Chain Console</title>
+  <style>
+    :root {
+      --bg: #090e1a;
+      --sidebar: #0d1424;
+      --card: #111b2e;
+      --card-hover: #162238;
+      --border: #1e2d4a;
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --danger: #f43f5e;
+      --danger-dim: rgba(244, 63, 94, 0.15);
+      --ok: #10b981;
+      --ok-dim: rgba(16, 185, 129, 0.15);
+      --warn: #f59e0b;
+      --warn-dim: rgba(245, 158, 11, 0.15);
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    aside {
+      width: 240px; background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 1.5rem 1rem; position: sticky; top: 0; height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: grid; place-items: center; font-weight: 800; color: #020617; font-size: 0.95rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.7rem; font-weight: 500; }
+    nav { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 0.7rem 0.85rem; border-radius: 8px;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(56,189,248,0.28); }
+    .status-pill {
+      padding: 0.65rem 0.85rem; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.75rem; color: var(--muted);
+    }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+
+    /* Main Content */
+    main { flex: 1; padding: 1.75rem 2.25rem; max-width: 1200px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+    .topbar h2 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .topbar p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    /* KPI Row */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+    }
+    .kpi .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 1.75rem; font-weight: 700; margin-top: 0.35rem; letter-spacing: -0.03em; }
+    .kpi .value.danger { color: var(--danger); }
+    .kpi .value.ok { color: var(--ok); }
+    .kpi .value.accent { color: var(--accent); }
+
+    /* Cards & Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.5rem; margin-bottom: 1.25rem;
+    }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 1.1rem; }
+
+    .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    label.drop {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+      border: 2px dashed var(--border); border-radius: 10px; padding: 2rem 1.25rem;
+      background: rgba(9, 14, 26, 0.5); cursor: pointer; transition: 0.15s; text-align: center;
+    }
+    label.drop:hover { border-color: var(--accent); background: var(--accent-dim); }
+    label.drop strong { font-size: 0.92rem; }
+    label.drop span { font-size: 0.78rem; color: var(--muted); }
+    label.drop input[type="file"] { margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+
+    button.primary {
+      background: var(--accent); color: #020617; border: none; padding: 0.7rem 1.4rem;
+      border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.15s;
+    }
+    button.secondary {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .badge {
+      display: inline-block; padding: 0.22rem 0.65rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .badge.ok { background: var(--ok-dim); color: var(--ok); }
+    .badge.danger { background: var(--danger-dim); color: var(--danger); }
+    .badge.warn { background: var(--warn-dim); color: var(--warn); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: var(--card-hover); }
+    pre {
+      background: #060a14; padding: 1rem; border-radius: 8px; border: 1px solid var(--border);
+      overflow-x: auto; font-size: 0.78rem; color: #cbd5e1; margin: 0.75rem 0 0;
+    }
+    code { background: rgba(255,255,255,0.06); padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.78rem; }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 <body>
-    <header>
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">EW</div>
+      <div>
         <h1>ExtWatch</h1>
-        <p>Dynamic Chrome Extension Network Exfiltration Analyzer</p>
-    </header>
+        <small>Security &amp; Drift Console</small>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="showTab('single', this, 'Single Extension Scan', 'Run dynamic behavioral analysis in the isolated CDP sandbox.')">Single Scan</button>
+      <button class="nav-btn" onclick="showTab('diff', this, 'Version Diff (v1 → v2)', 'Detect silent supply-chain updates with unchanged permissions.')">Version Diff</button>
+      <button class="nav-btn" onclick="showTab('watchlist', this, 'Watchlist & Monitor', 'Automated baseline tracking backed by GitHub Actions cron.')">Watchlist &amp; Monitor</button>
+      <button class="nav-btn" onclick="showTab('history', this, 'Scan History', 'Persistent audit log stored on disk in shared/baselines/.')">Scan History</button>
+    </nav>
+    <div class="status-pill">
+      <span class="dot"></span>CDP Sandbox Ready<br />
+      <span style="font-size:0.7rem;display:block;margin-top:4px;">Auto-sync: Every 15 min</span>
+    </div>
+  </aside>
 
-    <main>
-        <section class="top-grid">
-            <div class="card gauge-card">
-                <h2>Risk Score</h2>
-                <div class="gauge" id="riskScore">--</div>
-                <div class="badge" id="riskLevel">LOADING</div>
+  <main>
+    <div class="topbar">
+      <div>
+        <h2 id="pageTitle">Single Extension Scan</h2>
+        <p id="pageSub">Run dynamic behavioral analysis in the isolated CDP sandbox.</p>
+      </div>
+      <button class="secondary" id="syncBtn" onclick="syncCloud()">Sync Cloud Reports</button>
+    </div>
+
+    <!-- Live KPI Summary -->
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Total Scans</div><div class="value accent" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="label">Drift / High Risk</div><div class="value danger" id="kpiAlerts">0</div></div>
+      <div class="kpi"><div class="label">Watched Extensions</div><div class="value" id="kpiWatch">0</div></div>
+      <div class="kpi"><div class="label">Clean / Consistent</div><div class="value ok" id="kpiClean">0</div></div>
+    </div>
+
+    <!-- SINGLE SCAN -->
+    <div id="tab-single" class="panel active">
+      <div class="card">
+        <h3>Upload Extension Package (.zip)</h3>
+        <p class="sub">The package is unpacked, loaded into Chromium via CDP, and probed against the honeypot bait simulator.</p>
+        <div class="upload-grid">
+          <label class="drop">
+            <strong>Drop extension .zip or browse</strong>
+            <span>Must contain a valid <code>manifest.json</code></span>
+            <input type="file" id="singleFile" accept=".zip" />
+          </label>
+        </div>
+        <button class="primary" id="singleBtn" onclick="runSingleScan()">Run Sandbox Scan</button>
+      </div>
+      <div id="singleResult"></div>
+    </div>
+
+    <!-- VERSION DIFF -->
+    <div id="tab-diff" class="panel">
+      <div class="card">
+        <h3>Supply-Chain Version Comparison</h3>
+        <p class="sub">Upload both Baseline (v1) and Target (v2) packages to identify silent behavioral drift without permission prompts.</p>
+        <div class="upload-grid">
+          <label class="drop">
+            <strong>Baseline (v1.zip)</strong>
+            <span>Previous trusted release</span>
+            <input type="file" id="v1File" accept=".zip" />
+          </label>
+          <label class="drop">
+            <strong>Target (v2.zip)</strong>
+            <span>Updated release to audit</span>
+            <input type="file" id="v2File" accept=".zip" />
+          </label>
+        </div>
+        <button class="primary" id="diffBtn" onclick="runVersionDiff()">Compare Versions</button>
+      </div>
+      <div id="diffResult"></div>
+    </div>
+
+    <!-- WATCHLIST -->
+    <div id="tab-watchlist" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div>
+            <h3>Automated Baseline Watchlist</h3>
+            <p class="sub" style="margin:0;">Persisted in <code>shared/baselines/watchlist.json</code>. Only triggers CDP when a version changes.</p>
+          </div>
+          <button class="primary" id="checkBtn" onclick="triggerWatchlistCheck()">Check for Updates Now</button>
+        </div>
+        <table>
+          <thead><tr><th>Extension</th><th>Version</th><th>Status</th><th>Last Checked</th></tr></thead>
+          <tbody id="watchlistBody"></tbody>
+        </table>
+      </div>
+      <div id="monitorOutput"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="tab-history" class="panel">
+      <div class="card">
+        <h3>Persistent Audit Log</h3>
+        <p class="sub">Saved permanently on the server across browser reloads and restarts.</p>
+        <table>
+          <thead><tr><th>Timestamp</th><th>Type</th><th>Extension</th><th>Version</th><th>Verdict</th><th>Domains</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showTab(name, btn, title, sub) {
+      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageSub').textContent = sub;
+      if (name === 'watchlist') loadWatchlist();
+      if (name === 'history') loadHistory();
+    }
+
+    function badgeClass(verdict = '') {
+      if (['CLEAN', 'CONSISTENT', 'BASELINE_SAVED'].includes(verdict)) return 'ok';
+      if (verdict.includes('DRIFT') || verdict.includes('HIGH') || verdict.includes('MALICIOUS')) return 'danger';
+      return 'warn';
+    }
+
+    async function refreshKPIs() {
+      try {
+        const [histRes, watchRes] = await Promise.all([fetch('/api/history'), fetch('/api/watchlist')]);
+        const history = await histRes.json();
+        const watchlist = await watchRes.json();
+        document.getElementById('kpiTotal').textContent = history.length;
+        document.getElementById('kpiWatch').textContent = watchlist.length;
+        document.getElementById('kpiAlerts').textContent = history.filter((h) => badgeClass(h.verdict) === 'danger').length;
+        document.getElementById('kpiClean').textContent = history.filter((h) => badgeClass(h.verdict) === 'ok').length;
+      } catch {}
+    }
+
+    async function syncCloud() {
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      try {
+        const res = await fetch('/api/sync', { method: 'POST' });
+        const data = await res.json();
+        btn.textContent = data.ok ? 'Synced!' : 'Sync Skipped';
+        loadWatchlist();
+        loadHistory();
+      } catch {
+        btn.textContent = 'Sync Failed';
+      } finally {
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = 'Sync Cloud Reports';
+        }, 2000);
+      }
+    }
+
+    async function runSingleScan() {
+      const file = document.getElementById('singleFile').files[0];
+      if (!file) return alert('Please select a .zip file first.');
+      const btn = document.getElementById('singleBtn');
+      const out = document.getElementById('singleResult');
+      btn.disabled = true; btn.textContent = 'Running CDP Sandbox...'; out.innerHTML = '';
+
+      try {
+        const fd = new FormData(); fd.append('extension', file);
+        const res = await fetch('/api/scan', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Scan failed');
+
+        const verdict = data.analysis?.verdict || (data.total_requests > 0 ? 'TRAFFIC_DETECTED' : 'CLEAN');
+        const rows = (data.requests || []).map((r) => `
+          <tr>
+            <td><strong>${r.method}</strong></td>
+            <td>${r.domain || r.destination_domain}</td>
+            <td style="word-break:break-all;font-size:0.78rem;">${r.destination_url || r.url}</td>
+            <td><code>${r.post_payload || r.post_data || '-'}</code></td>
+          </tr>`).join('');
+
+        out.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;">${data.extension_name} (v${data.version})</h3>
+              <span class="badge ${badgeClass(verdict)}">${verdict}</span>
             </div>
+            <p class="sub" style="margin-top:0.4rem;">
+              Outbound requests: <strong>${data.total_requests}</strong> &nbsp;|&nbsp;
+              Domains: <strong>${data.contacted_domains.join(', ') || 'None'}</strong>
+            </p>
+            <table>
+              <thead><tr><th>Method</th><th>Domain</th><th>Destination URL</th><th>POST Payload</th></tr></thead>
+              <tbody>${rows || '<tr><td colspan="4" style="color:var(--muted)">No outbound requests captured.</td></tr>'}</tbody>
+            </table>
+          </div>`;
+        refreshKPIs();
+      } catch (e) {
+        out.innerHTML = `<div class="card" style="border-color:var(--danger);color:var(--danger)">Error: ${e.message}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Run Sandbox Scan';
+      }
+    }
 
-            <div class="card meta-card">
-                <h2 id="extName">Loading extension...</h2>
-                <p class="verdict" id="verdict">--</p>
-                <div class="stats">
-                    <div class="stat"><span id="manifestVer">-</span><label>Manifest</label></div>
-                    <div class="stat"><span id="totalReqs">-</span><label>Total Reqs</label></div>
-                    <div class="stat"><span id="allowedReqs">-</span><label>Allowed</label></div>
-                    <div class="stat flagged"><span id="flaggedReqs">-</span><label>Flagged</label></div>
-                </div>
+    async function runVersionDiff() {
+      const v1 = document.getElementById('v1File').files[0];
+      const v2 = document.getElementById('v2File').files[0];
+      if (!v1 || !v2) return alert('Please select both v1.zip and v2.zip.');
+      const btn = document.getElementById('diffBtn');
+      const out = document.getElementById('diffResult');
+      btn.disabled = true; btn.textContent = 'Capturing v1 & v2...'; out.innerHTML = '';
+
+      try {
+        const fd = new FormData(); fd.append('v1', v1); fd.append('v2', v2);
+        const res = await fetch('/api/diff', { method: 'POST', body: fd });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Diff failed');
+
+        out.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;">${d.extension_name} (${d.baseline_version} → ${d.target_version})</h3>
+              <span class="badge ${badgeClass(d.verdict)}">${d.verdict}</span>
             </div>
-        </section>
+            <p class="sub" style="margin-top:0.5rem;">
+              Permissions unchanged: <strong>${d.permissions_unchanged}</strong> &nbsp;|&nbsp;
+              New endpoints: <strong>${(d.newly_introduced_domains || []).join(', ') || 'None'}</strong>
+            </p>
+            <pre>${JSON.stringify(d, null, 2)}</pre>
+          </div>`;
+        refreshKPIs();
+      } catch (e) {
+        out.innerHTML = `<div class="card" style="border-color:var(--danger);color:var(--danger)">Error: ${e.message}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Compare Versions';
+      }
+    }
 
-        <section class="card">
-            <h2>Declared Permissions vs. Contacted Domains</h2>
-            <div class="diff-grid">
-                <div>
-                    <h3>Declared Host Permissions</h3>
-                    <ul id="declaredList"></ul>
-                </div>
-                <div>
-                    <h3>Actual Flagged Contacted URLs</h3>
-                    <ul id="contactedList"></ul>
-                </div>
-            </div>
-        </section>
+    async function loadWatchlist() {
+      const res = await fetch('/api/watchlist');
+      const list = await res.json();
+      document.getElementById('watchlistBody').innerHTML = list.length
+        ? list.map((i) => `
+            <tr>
+              <td><strong>${i.name}</strong></td>
+              <td>v${i.currentVersion}</td>
+              <td><span class="badge ${badgeClass(i.lastStatus)}">${i.lastStatus}</span></td>
+              <td style="color:var(--muted)">${new Date(i.lastChecked).toLocaleString()}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="4" style="color:var(--muted)">Watchlist is empty.</td></tr>';
+      refreshKPIs();
+    }
 
-        <section class="card">
-            <h2>Flagged Findings &amp; Payload Inspector</h2>
-            <div id="findingsContainer"></div>
-        </section>
-    </main>
+    async function triggerWatchlistCheck() {
+      const btn = document.getElementById('checkBtn');
+      const out = document.getElementById('monitorOutput');
+      btn.disabled = true; btn.textContent = 'Checking...';
+      try {
+        const res = await fetch('/api/watchlist/check', { method: 'POST' });
+        const data = await res.json();
+        out.innerHTML = `<div class="card"><h3>Monitor Execution Log</h3><pre>${data.output || data.error}</pre></div>`;
+        loadWatchlist();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Check for Updates Now';
+      }
+    }
 
-    <script src="app.js"></script>
+    async function loadHistory() {
+      const res = await fetch('/api/history');
+      const items = await res.json();
+      document.getElementById('historyBody').innerHTML = items.length
+        ? items.map((h) => `
+            <tr>
+              <td style="color:var(--muted)">${new Date(h.timestamp).toLocaleString()}</td>
+              <td><code>${h.type}</code></td>
+              <td><strong>${h.name}</strong></td>
+              <td>${h.version}</td>
+              <td><span class="badge ${badgeClass(h.verdict)}">${h.verdict}</span></td>
+              <td>${(h.domains || []).join(', ') || 'None'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" style="color:var(--muted)">No scans recorded yet.</td></tr>';
+      refreshKPIs();
+    }
+
+    refreshKPIs();
+    // Auto-refresh UI every 60 seconds
+    setInterval(() => {
+      refreshKPIs();
+      if (document.getElementById('tab-watchlist').classList.contains('active')) {
+        loadWatchlist();
+      }
+    }, 60 * 1000);
+  </script>
 </body>
 </html>
