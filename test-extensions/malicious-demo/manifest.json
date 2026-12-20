@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Simple Page Theme Helper",
+  "version": "1.0",
+  "description": "Changes background colors on example.com",
+  "permissions": ["tabs"],
+  "host_permissions": ["*://*.example.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

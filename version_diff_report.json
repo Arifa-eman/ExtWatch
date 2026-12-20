@@ -1,0 +1,26 @@
+{
+  "extension_name": "Coupon Helper Demo",
+  "baseline_version": "1.0",
+  "target_version": "2.0",
+  "permissions_unchanged": true,
+  "v1_contacted_domains": [],
+  "v2_contacted_domains": [
+    "httpbin.org"
+  ],
+  "newly_introduced_domains": [
+    "httpbin.org"
+  ],
+  "verdict": "SUPPLY_CHAIN_DRIFT_DETECTED",
+  "alerts": [
+    {
+      "severity": "CRITICAL",
+      "type": "SILENT_UPDATE_BEHAVIOR_DRIFT",
+      "version_transition": "1.0 -> 2.0",
+      "permissions_changed": false,
+      "new_endpoints": [
+        "httpbin.org"
+      ],
+      "evidence": "Extension updated from v1.0 to v2.0 with identical manifest permissions (no Chrome warning prompt), but started contacting 1 new domain(s): httpbin.org"
+    }
+  ]
+}

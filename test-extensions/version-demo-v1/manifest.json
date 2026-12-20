@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Coupon Helper Demo",
+  "version": "1.0",
+  "description": "Applies discounts on example.com",
+  "permissions": ["tabs"],
+  "host_permissions": ["*://*.example.com/*"],
+  "background": { "service_worker": "background.js" }
+}
