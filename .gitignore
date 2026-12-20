@@ -3,3 +3,4 @@ node_modules/
 *.log
 traffic_log.json
 diff_report.json
+version_diff_report.json
