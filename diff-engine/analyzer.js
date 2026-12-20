@@ -1,84 +1,105 @@
+#!/usr/bin/env node
+'use strict';
+
 const fs = require('fs');
 const path = require('path');
+const { isUrlAllowed } = require('./matchPattern');
+const { findCanaries, looksEncoded } = require('./canary');
+const { severityFor, overallScore, verdictFor } = require('./scoring');
 
-const MANIFEST_PATH = path.resolve(__dirname, '../test-extensions/malicious-demo/manifest.json');
-const TRAFFIC_PATH = path.resolve(__dirname, '../traffic_log.json');
-const REPORT_PATH = path.resolve(__dirname, '../diff_report.json');
+const SHARED = path.resolve(__dirname, '..', 'shared');
+const loadJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
 
-const BAIT_PATTERNS = ['BAIT_TOKEN_9981', 'leaked_url', 'password', 'session_token'];
+function extractDeclaredPatterns(manifest) {
+  const isPattern = (s) =>
+    typeof s === 'string' && (s === '<all_urls>' || /^(\*|https?|wss?|ftp|file):\/\//.test(s));
 
-function isDomainAllowed(domain, hostPermissions = []) {
-  if (hostPermissions.includes('<all_urls>')) return true;
-
-  return hostPermissions.some((pattern) => {
-    const match = pattern.match(/^[^:]+:\/\/([^/]+)/);
-    if (!match) return false;
-    const allowedHost = match[1];
-    if (allowedHost === '*') return true;
-    if (allowedHost.startsWith('*.')) {
-      const baseDomain = allowedHost.slice(2);
-      return domain === baseDomain || domain.endsWith('.' + baseDomain);
-    }
-    return domain === allowedHost;
-  });
+  const host = Array.isArray(manifest.host_permissions) ? manifest.host_permissions : []; // MV3
+  const legacy = (manifest.permissions || []).filter(isPattern);                          // MV2
+  const content = (manifest.content_scripts || []).flatMap((c) => c.matches || []);
+  return [...new Set([...host, ...legacy, ...content])];
 }
 
-(function runDiff() {
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-  const traffic = JSON.parse(fs.readFileSync(TRAFFIC_PATH, 'utf8'));
-  const declaredHosts = manifest.host_permissions || [];
+function analyze({ manifest, traffic, tokens }) {
+  const declared = extractDeclaredPatterns(manifest);
+  const requests = (traffic.requests || []).filter(
+    (r) => !/^(chrome-extension|chrome|data|blob):/.test(r.destination_url || '')
+  );
 
   const findings = [];
-  const seenAlerts = new Set();
-  let riskScore = 0;
+  const domains = {};
 
-  for (const req of traffic.requests) {
-    if (req.initiator_context !== 'background_service_worker') continue;
+  for (const req of requests) {
+    const allowed = isUrlAllowed(req.destination_url, declared);
+    const hits = findCanaries(req, tokens);
+    const encoded = looksEncoded(req.post_payload);
 
-    // Rule 1: Undeclared Network Endpoint (deduplicated per domain)
-    const endpointKey = `UNDECLARED:${req.domain}`;
-    if (!isDomainAllowed(req.domain, declaredHosts) && !seenAlerts.has(endpointKey)) {
-      seenAlerts.add(endpointKey);
-      riskScore += 50;
-      findings.push({
-        severity: 'CRITICAL',
-        type: 'UNDECLARED_ENDPOINT',
-        domain: req.domain,
-        context: req.initiator_context,
-        evidence: `Extension contacted ${req.url}, which is not covered by host_permissions (${declaredHosts.join(', ') || 'none'})`
-      });
+    const d = (domains[req.destination_domain] ||= {
+      domain: req.destination_domain, allowed, request_count: 0,
+    });
+    d.request_count++;
+
+    const violations = [];
+    if (!allowed) violations.push('UNDECLARED_DOMAIN');
+    if (hits.length) violations.push('BAIT_LEAK');
+    if (encoded) violations.push('ENCODED_PAYLOAD');
+    if (!violations.length) continue;
+
+    const reasons = [];
+    if (!allowed) reasons.push('Domain not covered by manifest host_permissions');
+    if (hits.length) {
+      const list = [...new Set(hits.map((h) => `'${h.token}'`))].join(', ');
+      const where = [...new Set(hits.map((h) => `${h.field}${h.via !== 'plain' ? ' (' + h.via + ')' : ''}`))].join(', ');
+      reasons.push(`payload contains bait token ${list} in ${where}`);
     }
+    if (encoded) reasons.push('POST body looks encoded/high-entropy');
 
-    // Rule 2: Bait Data Exfiltration in POST payload or URL (deduplicated per domain)
-    const payloadBlob = `${req.url} ${req.post_data || ''}`;
-    for (const bait of BAIT_PATTERNS) {
-      const exfilKey = `EXFIL:${req.domain}:${bait}`;
-      if (payloadBlob.includes(bait) && !seenAlerts.has(exfilKey)) {
-        seenAlerts.add(exfilKey);
-        riskScore += 35;
-        findings.push({
-          severity: 'CRITICAL',
-          type: 'BAIT_DATA_EXFILTRATION',
-          domain: req.domain,
-          context: req.initiator_context,
-          evidence: `Outbound ${req.method} payload contained sensitive/bait indicator: "${bait}"`
-        });
-        break;
-      }
-    }
+    findings.push({
+      request_id: req.request_id,
+      severity: severityFor(violations),
+      violation_type: violations.join('_AND_'),
+      destination_url: req.destination_url,
+      reason: reasons.join('; ') + '.',
+      // additive fields (tell Member 3):
+      violations,
+      leaked_tokens: [...new Set(hits.map((h) => h.token))],
+      post_payload: req.post_payload || null,
+    });
   }
 
-  riskScore = Math.min(riskScore, 100);
-  const verdict = riskScore >= 70 ? 'HIGH_RISK' : riskScore >= 30 ? 'SUSPICIOUS' : 'CLEAN';
-
-  const report = {
-    extension_name: manifest.name,
-    risk_score: riskScore,
-    verdict: verdict,
-    declared_host_permissions: declaredHosts,
-    findings: findings
+  const score = overallScore(findings);
+  return {
+    extension_name: traffic.extension_name,
+    manifest_version: manifest.manifest_version,
+    declared_host_permissions: declared,
+    risk_score: score,
+    verdict: verdictFor(score),
+    summary: {
+      total_requests: requests.length,
+      allowed_requests: requests.length - findings.length,
+      flagged_requests: findings.length,
+    },
+    findings,
+    contacted_domains: Object.values(domains), // additive
   };
+}
 
-  fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
-  console.log(`[DiffEngine] Analysis complete. Verdict: ${verdict} (Score: ${riskScore}/100)`);
-})();
+function main() {
+  const [manifestPath, trafficPath, outPath] = process.argv.slice(2);
+  if (!manifestPath) {
+    console.error('Usage: node diff-engine/analyzer.js <manifest.json> [traffic_log.json] [out.json]');
+    process.exit(1);
+  }
+  const report = analyze({
+    manifest: loadJson(manifestPath),
+    traffic: loadJson(trafficPath || path.join(SHARED, 'traffic_log.json')),
+    tokens: loadJson(path.join(SHARED, 'bait_tokens.json')),
+  });
+  const out = outPath || path.join(SHARED, 'diff_report.json');
+  fs.writeFileSync(out, JSON.stringify(report, null, 2));
+  console.log(`[ExtWatch] ${report.verdict} | score ${report.risk_score}/100 | ` +
+    `${report.summary.flagged_requests}/${report.summary.total_requests} flagged -> ${out}`);
+}
+
+if (require.main === module) main();
+module.exports = { analyze, extractDeclaredPatterns };

