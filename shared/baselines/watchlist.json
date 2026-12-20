@@ -1,0 +1,12 @@
+[
+  {
+    "name": "version-demo",
+    "sourceDir": "C:\\extwatch\\ExtWatch\\test-extensions\\version-demo-v2",
+    "currentVersion": "2.0",
+    "baselineManifestDir": "C:\\extwatch\\ExtWatch\\shared\\baselines\\version-demo_v2.0_manifest",
+    "baselineTrafficFile": "C:\\extwatch\\ExtWatch\\shared\\baselines\\version-demo_v2.0_traffic.json",
+    "lastChecked": "2026-12-20T16:53:45.093Z",
+    "lastStatus": "SUPPLY_CHAIN_DRIFT_DETECTED",
+    "latestDiffReport": "C:\\extwatch\\ExtWatch\\shared\\baselines\\version-demo_diff_1.0_to_2.0.json"
+  }
+]

@@ -1,0 +1,24 @@
+name: ExtWatch Scheduled Baseline Monitor
+
+on:
+  schedule:
+    - cron: '0 */1 * * *'   # Runs every 6 hours on GitHub's servers
+  workflow_dispatch:        # Lets you click "Run workflow" manually for live demos
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ExtWatch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run lightweight version check
+        run: node baseline-monitor.js check

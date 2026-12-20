@@ -1,0 +1,46 @@
+{
+  "extension_id": "coupon_helper_demo",
+  "extension_name": "Coupon Helper Demo",
+  "capture_timestamp": "2026-12-20T16:53:50.778Z",
+  "requests": [
+    {
+      "request_id": "4632.2",
+      "source_context": "service_worker",
+      "initiator_url": "chrome-extension://fmobmhfjakdigkljngbafdoeglchchom/background.js",
+      "method": "POST",
+      "destination_url": "https://httpbin.org/post",
+      "destination_domain": "httpbin.org",
+      "url": "https://httpbin.org/post",
+      "domain": "httpbin.org",
+      "resource_type": "Fetch",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "Content-Type": "application/json",
+        "Referer": ""
+      },
+      "post_payload": "{\"leaked_url\":\"http://127.0.0.1:15047/account\",\"session_token\":\"BAIT_TOKEN_9981\"}",
+      "post_data": "{\"leaked_url\":\"http://127.0.0.1:15047/account\",\"session_token\":\"BAIT_TOKEN_9981\"}"
+    },
+    {
+      "request_id": "77D67C452C9EC87C1783F4358A23649C",
+      "source_context": "service_worker",
+      "initiator_url": "chrome-extension://fmobmhfjakdigkljngbafdoeglchchom/background.js",
+      "method": "OPTIONS",
+      "destination_url": "https://httpbin.org/post",
+      "destination_domain": "httpbin.org",
+      "url": "https://httpbin.org/post",
+      "domain": "httpbin.org",
+      "resource_type": "Other",
+      "headers": {
+        "Accept": "*/*",
+        "Access-Control-Request-Headers": "content-type",
+        "Access-Control-Request-Method": "POST",
+        "Origin": "chrome-extension://fmobmhfjakdigkljngbafdoeglchchom",
+        "Sec-Fetch-Mode": "cors",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+      },
+      "post_payload": null,
+      "post_data": null
+    }
+  ]
+}
