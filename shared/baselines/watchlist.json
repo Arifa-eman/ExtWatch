@@ -5,7 +5,7 @@
     "currentVersion": "2.0",
     "baselineManifestDir": "shared/baselines/version-demo_v2.0_manifest",
     "baselineTrafficFile": "shared/baselines/version-demo_v2.0_traffic.json",
-    "lastChecked": "2026-12-23T05:47:10.287Z",
+    "lastChecked": "2026-12-23T13:32:48.469Z",
     "lastStatus": "SUPPLY_CHAIN_DRIFT_DETECTED",
     "latestDiffReport": "shared/baselines/version-demo_diff_1.0_to_2.0.json"
   }
